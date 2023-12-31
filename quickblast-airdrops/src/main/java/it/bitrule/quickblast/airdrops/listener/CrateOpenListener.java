@@ -8,8 +8,12 @@ import cn.nukkit.level.Location;
 import cn.nukkit.level.Position;
 import it.bitrule.plorex.crates.event.CrateOpenEvent;
 import it.bitrule.plorex.crates.object.Crate;
+import it.bitrule.plorex.fenix.FenixService;
+import it.bitrule.plorex.fenix.controller.HologramTextController;
 import it.bitrule.plorex.fenix.hologram.Hologram;
+import it.bitrule.plorex.fenix.hologram.line.UpdatableTextLineImpl;
 import it.bitrule.quickblast.airdrops.PluginMain;
+import it.bitrule.quickblast.airdrops.provider.AirDropTextProvider;
 import it.bitrule.quickblast.airdrops.task.AirdropUpdateTask;
 import lombok.NonNull;
 
@@ -30,13 +34,23 @@ public final class CrateOpenListener implements Listener {
     }
 
     private void startAirdrop(@NonNull Position position) {
+        Hologram hologram = new Hologram(
+                UUID.randomUUID(),
+                Entity.entityCount++,
+                Location.fromObject(position.add(0, 1, 0), position.getLevel())
+        );
+        hologram.addLine(new UpdatableTextLineImpl(
+                new AirDropTextProvider(),
+                HologramTextController.defaultDataProperties(),
+                Entity.entityCount++,
+                1
+        ));
+        hologram.setRenderDistance(20);
+        FenixService.getHologramController().addActiveHologram(hologram);
+
         Server.getInstance().getScheduler().scheduleRepeatingTask(
                 PluginMain.getInstance(),
-                new AirdropUpdateTask(new Hologram(
-                        UUID.randomUUID(),
-                        Entity.entityCount++,
-                        Location.fromObject(position)
-                )),
+                new AirdropUpdateTask(hologram),
                 20
         );
     }

@@ -11,6 +11,7 @@ import cn.nukkit.nbt.tag.ListTag;
 import cn.nukkit.scheduler.Task;
 import it.bitrule.plorex.fenix.FenixService;
 import it.bitrule.plorex.fenix.hologram.Hologram;
+import it.bitrule.quickblast.airdrops.PluginMain;
 import lombok.NonNull;
 
 public final class AirdropUpdateTask extends Task {
@@ -32,6 +33,8 @@ public final class AirdropUpdateTask extends Task {
         if (this.ticks-- <= 1) {
             FenixService.getHologramController().removeActiveHologram(this.hologram.getSavableId());
 
+            location = location.add(0, 10, 0);
+
             EntityFallingBlock entityFallingBlock = new EntityFallingBlock(
                     this.hologram.getLocation().getChunk(),
                     new CompoundTag()
@@ -52,8 +55,14 @@ public final class AirdropUpdateTask extends Task {
             );
             entityFallingBlock.spawnToAll();
 
+            this.getHandler().cancel();
+
+            PluginMain.HOLOGRAM_COOLDOWN.remove(this.hologram.getEntityId());
+
             return;
         }
+
+        PluginMain.HOLOGRAM_COOLDOWN.put(this.hologram.getEntityId(), this.ticks);
 
         location.getLevel().addSound(location, Sound.RANDOM_ORB);
 

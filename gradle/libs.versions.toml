@@ -21,4 +21,4 @@ cyrusServer = "it.bitrule.cyrus:server:2023.1109.0"
 cyrusShared = "it.bitrule.cyrus:shared:2023.1109.0"
 
 plorexCrates = "it.bitrule.plorex.crates:pcrates:2023.1231.301"
-fenixEntities = "it.bitrule.plorex.fenix:fenix-entities:2023.1231.6"
+fenixEntities = "it.bitrule.plorex.fenix:fenix-entities:2023.1231.601"
