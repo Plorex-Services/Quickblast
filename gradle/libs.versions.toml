@@ -19,3 +19,6 @@ waterdog = "dev.waterdog.waterdogpe:waterdog:2.0.0-SNAPSHOT"
 powernukkitx = "cn.powernukkitx:powernukkitx:1.20.30-r1"
 cyrusServer = "it.bitrule.cyrus:server:2023.1109.0"
 cyrusShared = "it.bitrule.cyrus:shared:2023.1109.0"
+
+plorexCrates = "it.bitrule.plorex.crates:pcrates:2023.1231.301"
+fenixEntities = "it.bitrule.plorex.fenix:fenix-entities:2023.1231.6"

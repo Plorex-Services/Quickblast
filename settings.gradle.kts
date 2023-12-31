@@ -1,3 +1,3 @@
-rootProject.name = "gradle-template"
+rootProject.name = "Quickblast"
 
-include("shared")
+include("quickblast-airdrops")
