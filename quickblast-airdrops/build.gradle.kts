@@ -9,7 +9,7 @@ nukkit {
     version = "${project.version}"
     authors = listOf("bitrule")
     description = "${findProperty("plugin-description")}"
-    name = "QuickBlast-AirDrops"
+    name = "AirDrops"
 
     softDepend = listOf("PlorexCrates")
 }

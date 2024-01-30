@@ -4,15 +4,24 @@ import cn.nukkit.utils.TextFormat;
 import it.bitrule.plorex.fenix.hologram.provider.TextProvider;
 import it.bitrule.plorex.fenix.player.LocalPlayer;
 import it.bitrule.quickblast.airdrops.PluginMain;
+import lombok.Data;
 import lombok.NonNull;
 
+@Data
 public final class AirDropTextProvider implements TextProvider {
+
+    private final @NonNull String mainText = TextFormat.colorize("&sAirdrop&7 is coming in &b<cooldown>&7 seconds!");
 
     @Override
     public @NonNull String provide(@NonNull LocalPlayer localPlayer, long entityId) {
         Integer cooldown = PluginMain.HOLOGRAM_COOLDOWN.get(entityId);
         if (cooldown == null) return TextFormat.colorize("&sAirdrop&7 is coming!");
 
-        return TextFormat.colorize("&sAirdrop&7 is coming in &b" + cooldown + "&7 seconds!");
+        return this.mainText.replace("<cooldown>", String.valueOf(cooldown));
+    }
+
+    @Override
+    public @NonNull String getOriginalName() {
+        return "airdrops";
     }
 }
