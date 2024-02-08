@@ -8,7 +8,7 @@ import cn.nukkit.level.Location;
 import cn.nukkit.level.Position;
 import it.bitrule.plorex.crates.event.CrateOpenEvent;
 import it.bitrule.plorex.crates.object.Crate;
-import it.bitrule.plorex.fenix.FenixService;
+import it.bitrule.plorex.fenix.LocalRegistry;
 import it.bitrule.plorex.fenix.controller.HologramTextController;
 import it.bitrule.plorex.fenix.hologram.Hologram;
 import it.bitrule.plorex.fenix.hologram.line.UpdatableTextLineImpl;
@@ -46,7 +46,7 @@ public final class CrateOpenListener implements Listener {
                 1
         ));
         hologram.setRenderDistance(20);
-        FenixService.getHologramController().addActiveHologram(hologram);
+        LocalRegistry.getHologramController().addActiveHologram(hologram);
 
         Server.getInstance().getScheduler().scheduleRepeatingTask(
                 PluginMain.getInstance(),

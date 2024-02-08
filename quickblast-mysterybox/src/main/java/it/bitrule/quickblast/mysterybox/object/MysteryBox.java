@@ -5,7 +5,7 @@ import cn.nukkit.entity.data.Skin;
 import cn.nukkit.item.Item;
 import cn.nukkit.level.Location;
 import it.bitrule.plorex.crates.object.rewards.CrateReward;
-import it.bitrule.plorex.fenix.FenixService;
+import it.bitrule.plorex.fenix.LocalRegistry;
 import it.bitrule.plorex.fenix.entities.impl.HumanEntity;
 import it.bitrule.plorex.fenix.entities.impl.LivingEntity;
 import it.bitrule.plorex.fenix.hologram.Hologram;
@@ -95,7 +95,7 @@ public final class MysteryBox {
         this.entitiesTicks.put(entity.getEntityId(), 1);
         this.entities.add((HumanEntity) entity);
 
-        FenixService.getEntityController().addActiveEntity(entity);
+        LocalRegistry.getEntityController().addActiveEntity(entity);
     }
 
     public void load() {
@@ -110,12 +110,12 @@ public final class MysteryBox {
                 )
         );
         this.hologram.setRenderDistance(20);
-        FenixService.getHologramController().addActiveHologram(this.hologram);
+        LocalRegistry.getHologramController().addActiveHologram(this.hologram);
     }
 
     private void finish() {
         for (HumanEntity entity : this.entities) {
-            FenixService.getEntityController().removeActiveEntity(entity);
+            LocalRegistry.getEntityController().removeActiveEntity(entity);
 
             this.location.getLevel().dropItem(this.location, entity.getHandItem());
             entity.reset();
@@ -123,7 +123,7 @@ public final class MysteryBox {
 
         this.hologram.reset();
 
-        FenixService.getHologramController().removeActiveHologram(this.hologram.getSavableId());
+        LocalRegistry.getHologramController().removeActiveHologram(this.hologram.getSavableId());
     }
 
     private @NonNull Item getRandomItem() {
@@ -131,16 +131,7 @@ public final class MysteryBox {
             throw new RuntimeException("Rewards length is less than 16");
         }
 
-        Item item = null;
-        while (item == null) {
-            CrateReward reward = this.rewards[ThreadLocalRandom.current().nextInt(this.rewards.length)];
-            Item representativeItem = reward.getRepresentativeItem().toItem();
-            if (this.entities.stream().anyMatch(entity -> Objects.equals(entity.getHandItem(), representativeItem))) continue;
-
-            item = representativeItem.clone();
-        }
-
-        return item;
+        return this.rewards[ThreadLocalRandom.current().nextInt(this.rewards.length)].getRepresentativeItem().toItem();
     }
 
     private @NonNull Location getLocation(@NonNull Location location, int ticks) {
