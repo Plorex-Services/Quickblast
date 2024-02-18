@@ -9,8 +9,8 @@ import cn.nukkit.nbt.tag.DoubleTag;
 import cn.nukkit.nbt.tag.FloatTag;
 import cn.nukkit.nbt.tag.ListTag;
 import cn.nukkit.scheduler.Task;
-import it.bitrule.plorex.fenix.LocalRegistry;
-import it.bitrule.plorex.fenix.hologram.Hologram;
+import it.bitrule.cronclux.entities.impl.Hologram;
+import it.bitrule.cronclux.registry.HologramRegistry;
 import it.bitrule.quickblast.airdrops.PluginMain;
 import lombok.NonNull;
 
@@ -29,9 +29,8 @@ public final class AirdropUpdateTask extends Task {
     @Override
     public void onRun(int currentTick) {
         Location location = this.hologram.getLocation().clone();
-
         if (this.ticks-- <= 1) {
-            LocalRegistry.getHologramController().removeActiveHologram(this.hologram.getSavableId());
+            HologramRegistry.getInstance().removeActiveHologram(this.hologram.getSavableId());
 
             location = location.add(0, 10, 0);
 

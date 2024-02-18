@@ -2,20 +2,18 @@ package it.bitrule.quickblast.mysterybox.listener;
 
 import cn.nukkit.Player;
 import cn.nukkit.Server;
-import cn.nukkit.entity.Entity;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
 import cn.nukkit.level.Location;
 import cn.nukkit.math.Vector3;
+import it.bitrule.cronclux.entities.impl.Hologram;
 import it.bitrule.plorex.crates.event.CrateOpenEvent;
 import it.bitrule.plorex.crates.object.Crate;
-import it.bitrule.plorex.fenix.hologram.Hologram;
 import it.bitrule.quickblast.mysterybox.PluginMain;
 import it.bitrule.quickblast.mysterybox.object.MysteryBox;
 import it.bitrule.quickblast.mysterybox.task.MysteryBoxTickTask;
 import lombok.NonNull;
 
-import java.util.UUID;
 
 public final class CrateOpenListener implements Listener {
 
@@ -45,11 +43,7 @@ public final class CrateOpenListener implements Listener {
         MysteryBox mysteryBox = new MysteryBox(
                 location,
                 ev.getRewards(),
-                new Hologram(
-                    UUID.randomUUID(),
-                    Entity.entityCount++,
-                    location
-                ),
+                Hologram.create(location),
                 player.getSkin()
         );
         mysteryBox.load();

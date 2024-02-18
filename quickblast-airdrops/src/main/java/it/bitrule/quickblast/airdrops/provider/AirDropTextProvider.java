@@ -1,8 +1,8 @@
 package it.bitrule.quickblast.airdrops.provider;
 
 import cn.nukkit.utils.TextFormat;
-import it.bitrule.plorex.fenix.hologram.provider.TextProvider;
-import it.bitrule.plorex.fenix.player.LocalPlayer;
+import it.bitrule.cronclux.entities.impl.line.provider.TextProvider;
+import it.bitrule.cronclux.player.LocalPlayer;
 import it.bitrule.quickblast.airdrops.PluginMain;
 import lombok.Data;
 import lombok.NonNull;

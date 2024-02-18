@@ -4,13 +4,14 @@ import cn.nukkit.entity.Entity;
 import cn.nukkit.entity.data.Skin;
 import cn.nukkit.item.Item;
 import cn.nukkit.level.Location;
+import it.bitrule.cronclux.entities.impl.Hologram;
+import it.bitrule.cronclux.entities.impl.HumanEntity;
+import it.bitrule.cronclux.entities.impl.LivingEntity;
+import it.bitrule.cronclux.entities.impl.line.HologramTextLine;
+import it.bitrule.cronclux.entities.impl.line.provider.StaticTextProvider;
+import it.bitrule.cronclux.registry.EntityRegistry;
+import it.bitrule.cronclux.registry.HologramRegistry;
 import it.bitrule.plorex.crates.object.rewards.CrateReward;
-import it.bitrule.plorex.fenix.LocalRegistry;
-import it.bitrule.plorex.fenix.entities.impl.HumanEntity;
-import it.bitrule.plorex.fenix.entities.impl.LivingEntity;
-import it.bitrule.plorex.fenix.hologram.Hologram;
-import it.bitrule.plorex.fenix.hologram.line.AbstractTextLine;
-import it.bitrule.plorex.fenix.hologram.provider.StaticTextProvider;
 import lombok.Data;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -84,46 +85,48 @@ public final class MysteryBox {
                 Entity.entityCount++,
                 entity.getLocation()
         );
-        hologram.addLine(AbstractTextLine.staticLine(new StaticTextProvider(handItem.getCustomName()), 3));
+        hologram.addLine(HologramTextLine.staticLine(new StaticTextProvider(handItem.getCustomName()), 3, Hologram.LINE_SPACING));
         hologram.setRenderDistance(20);
         ((HumanEntity) entity).setHologram(hologram);
 
-        entity.setInvisible(true);
+//        entity.setInvisible(true);
         entity.syncProperties();
         entity.setRenderDistance(20);
 
         this.entitiesTicks.put(entity.getEntityId(), 1);
         this.entities.add((HumanEntity) entity);
 
-        LocalRegistry.getEntityController().addActiveEntity(entity);
+        EntityRegistry.getInstance().addLivingEntity(entity);
     }
 
     public void load() {
-        this.hologram.addLines(
-                AbstractTextLine.staticLine(
-                        new StaticTextProvider("&3&lInfinityHCF"),
-                        2
-                ),
-                AbstractTextLine.staticLine(
-                        new StaticTextProvider("&eAvailable at &3infinitynetwork.tebex.io"),
-                        0
-                )
-        );
+        this.hologram.insertLine(HologramTextLine.staticLine(
+                new StaticTextProvider("&3&lInfinityHCF"),
+                2,
+                Hologram.LINE_SPACING
+        ));
+        this.hologram.insertLine(HologramTextLine.staticLine(
+                new StaticTextProvider("&eAvailable at &3infinitynetwork.tebex.io"),
+                0,
+                Hologram.LINE_SPACING
+        ));
+
         this.hologram.setRenderDistance(20);
-        LocalRegistry.getHologramController().addActiveHologram(this.hologram);
+
+        HologramRegistry.getInstance().addActiveHologram(this.hologram);
     }
 
     private void finish() {
         for (HumanEntity entity : this.entities) {
-            LocalRegistry.getEntityController().removeActiveEntity(entity);
+            EntityRegistry.getInstance().removeLivingEntity(entity.getSavableId());
 
             this.location.getLevel().dropItem(this.location, entity.getHandItem());
-            entity.reset();
+            entity.unload();
         }
 
-        this.hologram.reset();
+        this.hologram.unload();
 
-        LocalRegistry.getHologramController().removeActiveHologram(this.hologram.getSavableId());
+        HologramRegistry.getInstance().removeActiveHologram(this.hologram.getSavableId());
     }
 
     private @NonNull Item getRandomItem() {

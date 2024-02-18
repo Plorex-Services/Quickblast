@@ -1,23 +1,19 @@
 package it.bitrule.quickblast.airdrops.listener;
 
 import cn.nukkit.Server;
-import cn.nukkit.entity.Entity;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
 import cn.nukkit.level.Location;
 import cn.nukkit.level.Position;
+import it.bitrule.cronclux.entities.impl.Hologram;
+import it.bitrule.cronclux.entities.impl.line.HologramTextLine;
+import it.bitrule.cronclux.registry.HologramRegistry;
 import it.bitrule.plorex.crates.event.CrateOpenEvent;
 import it.bitrule.plorex.crates.object.Crate;
-import it.bitrule.plorex.fenix.LocalRegistry;
-import it.bitrule.plorex.fenix.controller.HologramTextController;
-import it.bitrule.plorex.fenix.hologram.Hologram;
-import it.bitrule.plorex.fenix.hologram.line.UpdatableTextLineImpl;
 import it.bitrule.quickblast.airdrops.PluginMain;
 import it.bitrule.quickblast.airdrops.provider.AirDropTextProvider;
 import it.bitrule.quickblast.airdrops.task.AirdropUpdateTask;
 import lombok.NonNull;
-
-import java.util.UUID;
 
 public final class CrateOpenListener implements Listener {
 
@@ -34,19 +30,15 @@ public final class CrateOpenListener implements Listener {
     }
 
     private void startAirdrop(@NonNull Position position) {
-        Hologram hologram = new Hologram(
-                UUID.randomUUID(),
-                Entity.entityCount++,
-                Location.fromObject(position.add(0, 1, 0), position.getLevel())
-        );
-        hologram.addLine(new UpdatableTextLineImpl(
+        Hologram hologram = Hologram.create(Location.fromObject(position.add(0, 1, 0), position.getLevel()));
+        hologram.insertLine(HologramTextLine.updatableLine(
                 new AirDropTextProvider(),
-                HologramTextController.defaultDataProperties(),
-                Entity.entityCount++,
-                1
+                1,
+                Hologram.LINE_SPACING
         ));
         hologram.setRenderDistance(20);
-        LocalRegistry.getHologramController().addActiveHologram(hologram);
+
+        HologramRegistry.getInstance().addActiveHologram(hologram);
 
         Server.getInstance().getScheduler().scheduleRepeatingTask(
                 PluginMain.getInstance(),
