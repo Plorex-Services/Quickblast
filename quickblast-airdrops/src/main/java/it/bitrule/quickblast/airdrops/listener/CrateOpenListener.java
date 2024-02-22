@@ -1,15 +1,25 @@
 package it.bitrule.quickblast.airdrops.listener;
 
+import cn.nukkit.Player;
 import cn.nukkit.Server;
+import cn.nukkit.entity.item.EntityFirework;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
+import cn.nukkit.item.ItemFirework;
+import cn.nukkit.item.ItemFirework.FireworkExplosion;
 import cn.nukkit.level.Location;
 import cn.nukkit.level.Position;
+import cn.nukkit.math.Vector3;
+import cn.nukkit.nbt.NBTIO;
+import cn.nukkit.nbt.tag.CompoundTag;
+import cn.nukkit.nbt.tag.DoubleTag;
+import cn.nukkit.nbt.tag.FloatTag;
+import cn.nukkit.nbt.tag.ListTag;
 import it.bitrule.cronclux.entities.impl.Hologram;
 import it.bitrule.cronclux.entities.impl.line.HologramTextLine;
 import it.bitrule.cronclux.registry.HologramRegistry;
 import it.bitrule.plorex.crates.event.CrateOpenEvent;
-import it.bitrule.plorex.crates.object.Crate;
+import it.bitrule.plorex.crates.object.rewards.CrateReward;
 import it.bitrule.quickblast.airdrops.PluginMain;
 import it.bitrule.quickblast.airdrops.provider.AirDropTextProvider;
 import it.bitrule.quickblast.airdrops.task.AirdropUpdateTask;
@@ -21,15 +31,29 @@ public final class CrateOpenListener implements Listener {
     public void onCrateOpenEvent(@NonNull CrateOpenEvent ev) {
         if (ev.isWithCrate()) return;
 
-        Crate crate = ev.getCrate();
-        if (!crate.getName().equalsIgnoreCase(PluginMain.CRATE_NAME)) return;
+        String crateName = ev.getCrate().getName();
+        if (!crateName.equalsIgnoreCase(PluginMain.AIRDROPS_CRATE_NAME) && !crateName.equalsIgnoreCase(PluginMain.PP_CRATE_NAME)) return;
 
         ev.setCancelled();
 
-        this.startAirdrop(ev.getPosition());
+        Player player = ev.getPlayer();
+
+        if (ev.getPosition().equals(new Vector3())) {
+            player.sendMessage("You can't open a crate in this position!");
+
+            return;
+        }
+
+        player.getInventory().setItemInHand(player.getInventory().getItemInHand().decrement(1));
+
+        if (crateName.equalsIgnoreCase(PluginMain.AIRDROPS_CRATE_NAME)) {
+            this.handleAirdropAnimation(ev.getPosition());
+        } else {
+            this.handlePartnerPackageAnimation(ev.getPosition(), ev.getRewards(), player);
+        }
     }
 
-    private void startAirdrop(@NonNull Position position) {
+    private void handleAirdropAnimation(@NonNull Position position) {
         Hologram hologram = Hologram.create(Location.fromObject(position.add(0, 1, 0), position.getLevel()));
         hologram.insertLine(HologramTextLine.updatableLine(
                 new AirDropTextProvider(),
@@ -45,5 +69,39 @@ public final class CrateOpenListener implements Listener {
                 new AirdropUpdateTask(hologram),
                 20
         );
+    }
+
+    private void handlePartnerPackageAnimation(@NonNull Position position, @NonNull CrateReward[] rewards, @NonNull Player player) {
+        ItemFirework item = new ItemFirework();
+        item.addExplosion(new ItemFirework.FireworkExplosion()
+                .setTrail(true)
+                .type(FireworkExplosion.ExplosionType.STAR_SHAPED)
+        );
+        item.setFlight(0);
+
+        CompoundTag nbt = new CompoundTag()
+                .putList(new ListTag<DoubleTag>("Pos")
+                        .add(new DoubleTag("", position.x + 0.5))
+                        .add(new DoubleTag("", position.y + 0.5))
+                        .add(new DoubleTag("", position.z + 0.5)))
+                .putList(new ListTag<DoubleTag>("Motion")
+                        .add(new DoubleTag("", 0))
+                        .add(new DoubleTag("", 0))
+                        .add(new DoubleTag("", 0)))
+                .putList(new ListTag<FloatTag>("Rotation")
+                        .add(new FloatTag("", 0))
+                        .add(new FloatTag("", 0)))
+                .putCompound("FireworkItem", NBTIO.putItemHelper(item));
+
+        EntityFirework entity = new EntityFirework(position.getLevel().getChunk(position.getFloorX() >> 4, position.getFloorZ() >> 4), nbt);
+        entity.setLifetime(15);
+        entity.spawnToAll();
+
+        System.out.println("Reward " + rewards.length);
+
+        for (CrateReward crateReward : rewards) {
+            System.out.println("Submitting reward!!!!!");
+            crateReward.submit(player);
+        }
     }
 }

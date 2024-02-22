@@ -31,7 +31,7 @@ public final class CrateOpenListener implements Listener {
 
         ev.setCancelled();
 
-        if (ev.getPosition().equals(Vector3.ZERO)) {
+        if (ev.getPosition().equals(new Vector3())) {
             player.sendMessage("You can't open a crate in this position!");
 
             return;

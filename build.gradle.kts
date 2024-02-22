@@ -31,7 +31,7 @@ subprojects {
         implementation("team.unnamed:inject:2.0.0")
 
         compileOnly(rootProject.libs.cyrusShared.get())
-        compileOnly(rootProject.libs.powernukkitx.get())
+        compileOnly(rootProject.libs.mot.get())
         compileOnly(rootProject.libs.plorexCrates.get())
         compileOnly(rootProject.libs.fenixEntities.get())
 

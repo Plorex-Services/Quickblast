@@ -10,7 +10,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class PluginMain extends PluginBase {
 
-    public final static @NonNull String CRATE_NAME = "AirDrops";
+    public final static @NonNull String AIRDROPS_CRATE_NAME = "AirDrops";
+    public final static @NonNull String PP_CRATE_NAME = "PartnerPackage";
 
     private static @Nullable PluginMain instance = null;
 
