@@ -9,6 +9,7 @@ import cn.nukkit.item.ItemFirework;
 import cn.nukkit.item.ItemFirework.FireworkExplosion;
 import cn.nukkit.level.Location;
 import cn.nukkit.level.Position;
+import cn.nukkit.math.BlockFace;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.nbt.NBTIO;
 import cn.nukkit.nbt.tag.CompoundTag;
@@ -47,13 +48,13 @@ public final class CrateOpenListener implements Listener {
         player.getInventory().setItemInHand(player.getInventory().getItemInHand().decrement(1));
 
         if (crateName.equalsIgnoreCase(PluginMain.AIRDROPS_CRATE_NAME)) {
-            this.handleAirdropAnimation(ev.getPosition());
+            this.handleAirdropAnimation(ev.getPosition(), player.getHorizontalFacing());
         } else {
             this.handlePartnerPackageAnimation(ev.getPosition(), ev.getRewards(), player);
         }
     }
 
-    private void handleAirdropAnimation(@NonNull Position position) {
+    private void handleAirdropAnimation(@NonNull Position position, @NonNull BlockFace blockFace) {
         Hologram hologram = Hologram.create(Location.fromObject(position.add(0, 1, 0), position.getLevel()));
         hologram.insertLine(HologramTextLine.updatableLine(
                 new AirDropTextProvider(),
@@ -66,7 +67,7 @@ public final class CrateOpenListener implements Listener {
 
         Server.getInstance().getScheduler().scheduleRepeatingTask(
                 PluginMain.getInstance(),
-                new AirdropUpdateTask(hologram),
+                new AirdropUpdateTask(hologram, blockFace),
                 20
         );
     }

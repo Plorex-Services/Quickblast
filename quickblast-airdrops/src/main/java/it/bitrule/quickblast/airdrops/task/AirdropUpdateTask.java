@@ -4,6 +4,7 @@ import cn.nukkit.block.BlockID;
 import cn.nukkit.entity.item.EntityFallingBlock;
 import cn.nukkit.level.Location;
 import cn.nukkit.level.Sound;
+import cn.nukkit.math.BlockFace;
 import cn.nukkit.nbt.tag.CompoundTag;
 import cn.nukkit.nbt.tag.DoubleTag;
 import cn.nukkit.nbt.tag.FloatTag;
@@ -17,11 +18,13 @@ import lombok.NonNull;
 public final class AirdropUpdateTask extends Task {
 
     private final @NonNull Hologram hologram;
+    private final @NonNull BlockFace blockFace;
 
     private int ticks;
 
-    public AirdropUpdateTask(@NonNull Hologram hologram) {
+    public AirdropUpdateTask(@NonNull Hologram hologram, @NonNull BlockFace blockFace) {
         this.hologram = hologram;
+        this.blockFace = blockFace;
 
         this.ticks = 6;
     }
@@ -50,7 +53,7 @@ public final class AirdropUpdateTask extends Task {
                                     .add(new FloatTag("", 0))
                                     .add(new FloatTag("", 0)))
                             .putInt("TileID", BlockID.DROPPER)
-                            .putByte("Data", 0)
+                            .putByte("Data", this.blockFace.getOpposite().getIndex())
             );
             entityFallingBlock.spawnToAll();
 
