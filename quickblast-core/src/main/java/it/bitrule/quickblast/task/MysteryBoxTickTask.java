@@ -1,7 +1,7 @@
-package it.bitrule.quickblast.mysterybox.task;
+package it.bitrule.quickblast.task;
 
 import cn.nukkit.scheduler.Task;
-import it.bitrule.quickblast.mysterybox.object.MysteryBox;
+import it.bitrule.quickblast.object.MysteryBox;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 

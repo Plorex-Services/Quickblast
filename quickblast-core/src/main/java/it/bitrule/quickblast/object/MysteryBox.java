@@ -1,9 +1,10 @@
-package it.bitrule.quickblast.mysterybox.object;
+package it.bitrule.quickblast.object;
 
 import cn.nukkit.entity.Entity;
 import cn.nukkit.entity.data.Skin;
 import cn.nukkit.item.Item;
 import cn.nukkit.level.Location;
+import cn.nukkit.utils.TextFormat;
 import it.bitrule.cronclux.entities.impl.Hologram;
 import it.bitrule.cronclux.entities.impl.HumanEntity;
 import it.bitrule.cronclux.entities.impl.LivingEntity;
@@ -36,8 +37,6 @@ public final class MysteryBox {
     public boolean tick(long timelapse, boolean spawnEntity) {
         if (timelapse > 30000L) {
             this.finish();
-
-            System.out.println("Finished!");
 
             return true;
         }
@@ -85,11 +84,11 @@ public final class MysteryBox {
                 Entity.entityCount++,
                 entity.getLocation()
         );
-        hologram.addLine(HologramTextLine.staticLine(new StaticTextProvider(handItem.getCustomName()), 3, Hologram.LINE_SPACING));
+        hologram.insertLine(HologramTextLine.staticLine(new StaticTextProvider(handItem.getCustomName()), 3, Hologram.LINE_SPACING));
         hologram.setRenderDistance(20);
         ((HumanEntity) entity).setHologram(hologram);
 
-//        entity.setInvisible(true);
+        ((HumanEntity) entity).setInvisible(true);
         entity.syncProperties();
         entity.setRenderDistance(20);
 
@@ -101,12 +100,12 @@ public final class MysteryBox {
 
     public void load() {
         this.hologram.insertLine(HologramTextLine.staticLine(
-                new StaticTextProvider("&3&lInfinityHCF"),
+                new StaticTextProvider(TextFormat.colorize("&3&lInfinityHCF")),
                 2,
                 Hologram.LINE_SPACING
         ));
         this.hologram.insertLine(HologramTextLine.staticLine(
-                new StaticTextProvider("&eAvailable at &3infinitynetwork.tebex.io"),
+                new StaticTextProvider(TextFormat.colorize("&eAvailable at &3infinitynetwork.tebex.io")),
                 0,
                 Hologram.LINE_SPACING
         ));
@@ -130,7 +129,7 @@ public final class MysteryBox {
     }
 
     private @NonNull Item getRandomItem() {
-        if (this.rewards.length < 16) {
+        if (this.rewards.length < 9) {
             throw new RuntimeException("Rewards length is less than 16");
         }
 

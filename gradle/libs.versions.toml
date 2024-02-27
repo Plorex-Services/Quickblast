@@ -1,5 +1,7 @@
 [versions]
-commons = "2023.1610.0"
+cyrus = "2023.1224.6"
+plorex = "2024.0217.3"
+factions = "2024.0226.30"
 
 [plugins]
 shadow = "com.github.johnrengelman.shadow:7.1.2"
@@ -17,8 +19,16 @@ apacheCommons = "org.apache.commons:commons-lang3:3.0"
 annotations = "org.jetbrains:annotations:24.0.1"
 waterdog = "dev.waterdog.waterdogpe:waterdog:2.0.0-SNAPSHOT"
 mot = "cn.nukkit:nukkit:MOT-0.0.2"
-cyrusServer = "it.bitrule.cyrus:server:2023.1109.0"
-cyrusShared = "it.bitrule.cyrus:shared:2023.1109.0"
+
+plorexserver = { module = "it.bitrule.plorex:server", version.ref = "plorex" }
+plorexshared = { module = "it.bitrule.plorex:shared", version.ref = "plorex" }
+
+cyrusserver = { module = "it.bitrule.cyrus:server", version.ref = "cyrus" }
+cyrusshared = { module = "it.bitrule.cyrus:shared", version.ref = "cyrus" }
 
 plorexCrates = "it.bitrule.plorex.crates:pcrates:2023.1231.301"
-fenixEntities = "it.bitrule.cronclux:cronclux:2024.0217.3"
+fenixEntities = "it.bitrule.cronclux:cronclux:2024.0224.6"
+
+factionsApi = { module = "it.bitrule.factions.api:api", version.ref = "factions" }
+factionsChorpi = { module = "it.bitrule.factions.api:chorpi", version.ref = "factions" }
+chorpi = "it.bitrule.chorpi:chorpi:2024.0217.7"

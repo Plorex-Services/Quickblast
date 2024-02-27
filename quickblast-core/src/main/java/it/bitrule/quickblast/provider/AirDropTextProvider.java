@@ -1,9 +1,9 @@
-package it.bitrule.quickblast.airdrops.provider;
+package it.bitrule.quickblast.provider;
 
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.cronclux.entities.impl.line.provider.TextProvider;
 import it.bitrule.cronclux.player.LocalPlayer;
-import it.bitrule.quickblast.airdrops.PluginMain;
+import it.bitrule.quickblast.PluginMain;
 import lombok.Data;
 import lombok.NonNull;
 

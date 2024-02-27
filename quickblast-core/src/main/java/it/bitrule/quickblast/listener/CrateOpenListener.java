@@ -1,4 +1,4 @@
-package it.bitrule.quickblast.airdrops.listener;
+package it.bitrule.quickblast.listener;
 
 import cn.nukkit.Player;
 import cn.nukkit.Server;
@@ -16,14 +16,17 @@ import cn.nukkit.nbt.tag.CompoundTag;
 import cn.nukkit.nbt.tag.DoubleTag;
 import cn.nukkit.nbt.tag.FloatTag;
 import cn.nukkit.nbt.tag.ListTag;
+import cn.nukkit.utils.TextFormat;
 import it.bitrule.cronclux.entities.impl.Hologram;
 import it.bitrule.cronclux.entities.impl.line.HologramTextLine;
 import it.bitrule.cronclux.registry.HologramRegistry;
 import it.bitrule.plorex.crates.event.CrateOpenEvent;
 import it.bitrule.plorex.crates.object.rewards.CrateReward;
-import it.bitrule.quickblast.airdrops.PluginMain;
-import it.bitrule.quickblast.airdrops.provider.AirDropTextProvider;
-import it.bitrule.quickblast.airdrops.task.AirdropUpdateTask;
+import it.bitrule.quickblast.PluginMain;
+import it.bitrule.quickblast.object.MysteryBox;
+import it.bitrule.quickblast.provider.AirDropTextProvider;
+import it.bitrule.quickblast.task.AirdropUpdateTask;
+import it.bitrule.quickblast.task.MysteryBoxTickTask;
 import lombok.NonNull;
 
 public final class CrateOpenListener implements Listener {
@@ -33,7 +36,7 @@ public final class CrateOpenListener implements Listener {
         if (ev.isWithCrate()) return;
 
         String crateName = ev.getCrate().getName();
-        if (!crateName.equalsIgnoreCase(PluginMain.AIRDROPS_CRATE_NAME) && !crateName.equalsIgnoreCase(PluginMain.PP_CRATE_NAME)) return;
+        if (!crateName.equalsIgnoreCase(PluginMain.AIRDROPS_CRATE_NAME) && !crateName.equalsIgnoreCase(PluginMain.PP_CRATE_NAME) && !crateName.equalsIgnoreCase(PluginMain.MYSTERY_CRATE_NAME)) return;
 
         ev.setCancelled();
 
@@ -45,12 +48,20 @@ public final class CrateOpenListener implements Listener {
             return;
         }
 
+        if (PluginMain.getFactionHook().isSystemFaction(ev.getPosition()) && !crateName.equalsIgnoreCase(PluginMain.PP_CRATE_NAME)) {
+            player.sendMessage(TextFormat.RED + "You can't open a crate in a safe-zone!");
+
+            return;
+        }
+
         player.getInventory().setItemInHand(player.getInventory().getItemInHand().decrement(1));
 
         if (crateName.equalsIgnoreCase(PluginMain.AIRDROPS_CRATE_NAME)) {
             this.handleAirdropAnimation(ev.getPosition(), player.getHorizontalFacing());
-        } else {
+        } else if (crateName.equalsIgnoreCase(PluginMain.PP_CRATE_NAME)){
             this.handlePartnerPackageAnimation(ev.getPosition(), ev.getRewards(), player);
+        } else {
+            this.handleMysteryBox(player, ev.getPosition(), ev.getRewards());
         }
     }
 
@@ -101,8 +112,26 @@ public final class CrateOpenListener implements Listener {
         System.out.println("Reward " + rewards.length);
 
         for (CrateReward crateReward : rewards) {
-            System.out.println("Submitting reward!!!!!");
             crateReward.submit(player);
         }
+    }
+
+    private void handleMysteryBox(@NonNull Player source, @NonNull Position position, @NonNull CrateReward[] rewards) {
+        source.getInventory().setItemInHand(source.getInventory().getItemInHand().decrement(1));
+
+        Location location = Location.fromObject(position.add(0.5, 3, 0.5), position.getLevel());
+        MysteryBox mysteryBox = new MysteryBox(
+                location,
+                rewards,
+                Hologram.create(location),
+                source.getSkin()
+        );
+        mysteryBox.load();
+
+        Server.getInstance().getScheduler().scheduleRepeatingTask(
+                PluginMain.getInstance(),
+                new MysteryBoxTickTask(mysteryBox),
+                3
+        );
     }
 }

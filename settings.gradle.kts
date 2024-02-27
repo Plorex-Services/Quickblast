@@ -1,3 +1,3 @@
 rootProject.name = "Quickblast"
 
-include("quickblast-airdrops", "quickblast-mysterybox")
+include("quickblast-core")

@@ -1,4 +1,4 @@
-package it.bitrule.quickblast.airdrops.task;
+package it.bitrule.quickblast.task;
 
 import cn.nukkit.block.BlockID;
 import cn.nukkit.entity.item.EntityFallingBlock;
@@ -12,7 +12,7 @@ import cn.nukkit.nbt.tag.ListTag;
 import cn.nukkit.scheduler.Task;
 import it.bitrule.cronclux.entities.impl.Hologram;
 import it.bitrule.cronclux.registry.HologramRegistry;
-import it.bitrule.quickblast.airdrops.PluginMain;
+import it.bitrule.quickblast.PluginMain;
 import lombok.NonNull;
 
 public final class AirdropUpdateTask extends Task {
