@@ -20,13 +20,7 @@ annotations = "org.jetbrains:annotations:24.0.1"
 waterdog = "dev.waterdog.waterdogpe:waterdog:2.0.0-SNAPSHOT"
 mot = "cn.nukkit:nukkit:MOT-0.0.2"
 
-plorexserver = { module = "it.bitrule.plorex:server", version.ref = "plorex" }
-plorexshared = { module = "it.bitrule.plorex:shared", version.ref = "plorex" }
-
-cyrusserver = { module = "it.bitrule.cyrus:server", version.ref = "cyrus" }
-cyrusshared = { module = "it.bitrule.cyrus:shared", version.ref = "cyrus" }
-
-plorexCrates = "it.bitrule.plorex.crates:pcrates:2023.1231.301"
+plorexCrates = "it.bitrule.plorex.crates:pcrates:2024.0123.4"
 fenixEntities = "it.bitrule.cronclux:cronclux:2024.0224.6"
 
 factionsApi = { module = "it.bitrule.factions.api:api", version.ref = "factions" }

@@ -12,22 +12,20 @@ import cn.nukkit.nbt.tag.ListTag;
 import cn.nukkit.scheduler.Task;
 import it.bitrule.cronclux.entities.impl.Hologram;
 import it.bitrule.cronclux.registry.HologramRegistry;
+import it.bitrule.plorex.crates.object.rewards.CrateReward;
 import it.bitrule.quickblast.PluginMain;
+import it.bitrule.quickblast.object.AirdropLoot;
 import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 public final class AirdropUpdateTask extends Task {
 
     private final @NonNull Hologram hologram;
     private final @NonNull BlockFace blockFace;
+    private final @NonNull CrateReward[] crateRewards;
 
-    private int ticks;
-
-    public AirdropUpdateTask(@NonNull Hologram hologram, @NonNull BlockFace blockFace) {
-        this.hologram = hologram;
-        this.blockFace = blockFace;
-
-        this.ticks = 6;
-    }
+    private int ticks = 6;
 
     @Override
     public void onRun(int currentTick) {
@@ -55,6 +53,12 @@ public final class AirdropUpdateTask extends Task {
                             .putInt("TileID", BlockID.DROPPER)
                             .putByte("Data", this.blockFace.getOpposite().getIndex())
             );
+
+            PluginMain.AIR_DROP_LOOT.put(entityFallingBlock.getId(), new AirdropLoot(
+                    entityFallingBlock.getId(),
+                    this.crateRewards
+            ));
+
             entityFallingBlock.spawnToAll();
 
             this.getHandler().cancel();

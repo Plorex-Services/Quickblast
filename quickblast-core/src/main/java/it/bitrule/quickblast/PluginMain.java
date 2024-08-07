@@ -4,6 +4,8 @@ import cn.nukkit.plugin.PluginBase;
 import cn.nukkit.plugin.service.RegisteredServiceProvider;
 import it.bitrule.factions.api.FactionHook;
 import it.bitrule.quickblast.listener.CrateOpenListener;
+import it.bitrule.quickblast.listener.EntityBlockChangeListener;
+import it.bitrule.quickblast.object.AirdropLoot;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,6 +34,8 @@ public final class PluginMain extends PluginBase {
 
     public final static @NonNull Map<Long, Integer> HOLOGRAM_COOLDOWN = new ConcurrentHashMap<>();
 
+    public final static @NonNull Map<Long, AirdropLoot> AIR_DROP_LOOT = new ConcurrentHashMap<>();
+
     @Override
     public void onEnable() {
         instance = this;
@@ -44,6 +48,7 @@ public final class PluginMain extends PluginBase {
         factionHook = factionHookProvider.getProvider();
 
         this.getServer().getPluginManager().registerEvents(new CrateOpenListener(), this);
+        this.getServer().getPluginManager().registerEvents(new EntityBlockChangeListener(), this);
     }
 
     /**

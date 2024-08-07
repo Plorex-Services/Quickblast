@@ -57,7 +57,7 @@ public final class CrateOpenListener implements Listener {
         player.getInventory().setItemInHand(player.getInventory().getItemInHand().decrement(1));
 
         if (crateName.equalsIgnoreCase(PluginMain.AIRDROPS_CRATE_NAME)) {
-            this.handleAirdropAnimation(ev.getPosition(), player.getHorizontalFacing());
+            this.handleAirdropAnimation(ev.getPosition(), player.getHorizontalFacing(), ev.getRewards());
         } else if (crateName.equalsIgnoreCase(PluginMain.PP_CRATE_NAME)){
             this.handlePartnerPackageAnimation(ev.getPosition(), ev.getRewards(), player);
         } else {
@@ -65,7 +65,7 @@ public final class CrateOpenListener implements Listener {
         }
     }
 
-    private void handleAirdropAnimation(@NonNull Position position, @NonNull BlockFace blockFace) {
+    private void handleAirdropAnimation(@NonNull Position position, @NonNull BlockFace blockFace, @NonNull CrateReward[] rewards) {
         Hologram hologram = Hologram.create(Location.fromObject(position.add(0, 1, 0), position.getLevel()));
         hologram.insertLine(HologramTextLine.updatableLine(
                 new AirDropTextProvider(),
@@ -78,7 +78,7 @@ public final class CrateOpenListener implements Listener {
 
         Server.getInstance().getScheduler().scheduleRepeatingTask(
                 PluginMain.getInstance(),
-                new AirdropUpdateTask(hologram, blockFace),
+                new AirdropUpdateTask(hologram, blockFace, rewards),
                 20
         );
     }
