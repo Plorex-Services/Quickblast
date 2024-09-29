@@ -30,10 +30,14 @@ subprojects {
         implementation(rootProject.libs.lombok.get())
         implementation("team.unnamed:inject:2.0.0")
 
-        compileOnly(rootProject.libs.mot.get())
-        compileOnly(rootProject.libs.plorexCrates.get())
+        compileOnly(rootProject.libs.miwiklark.get())
         compileOnly(rootProject.libs.fenixEntities.get())
+        compileOnly(rootProject.libs.plorexCrates.get())
         compileOnly(rootProject.libs.factionsApi.get())
+        compileOnly(rootProject.libs.chorpi.get())
+        compileOnly(rootProject.libs.mot.get())
+
+        compileOnly(rootProject.libs.stray.common.get())
 
         annotationProcessor(rootProject.libs.lombok.get())
     }

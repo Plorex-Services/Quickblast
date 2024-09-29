@@ -6,6 +6,7 @@ import it.bitrule.factions.api.FactionHook;
 import it.bitrule.quickblast.listener.CrateOpenListener;
 import it.bitrule.quickblast.listener.EntityBlockChangeListener;
 import it.bitrule.quickblast.object.AirdropLoot;
+import it.bitrule.quickblast.task.TreasureIslandUpdateTask;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,6 +41,8 @@ public final class PluginMain extends PluginBase {
     public void onEnable() {
         instance = this;
 
+        this.saveDefaultConfig();
+
         RegisteredServiceProvider<FactionHook> factionHookProvider = this.getServer().getServiceManager().getProvider(FactionHook.class);
         if (factionHookProvider == null) {
             throw new IllegalStateException("FactionHook is null!");
@@ -49,6 +52,9 @@ public final class PluginMain extends PluginBase {
 
         this.getServer().getPluginManager().registerEvents(new CrateOpenListener(), this);
         this.getServer().getPluginManager().registerEvents(new EntityBlockChangeListener(), this);
+
+        int countdown = this.getConfig().getInt("treasure-island-countdown", 0);
+        this.getServer().getScheduler().scheduleRepeatingTask(new TreasureIslandUpdateTask(countdown, countdown), 20, true);
     }
 
     /**

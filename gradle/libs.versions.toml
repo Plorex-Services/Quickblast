@@ -1,7 +1,6 @@
 [versions]
-cyrus = "2023.1224.6"
-plorex = "2024.0217.3"
-factions = "2024.0226.30"
+stray = "2024.0804.4"
+factions = "2024.0806.45"
 
 [plugins]
 shadow = "com.github.johnrengelman.shadow:7.1.2"
@@ -20,9 +19,11 @@ annotations = "org.jetbrains:annotations:24.0.1"
 waterdog = "dev.waterdog.waterdogpe:waterdog:2.0.0-SNAPSHOT"
 mot = "cn.nukkit:nukkit:MOT-0.0.2"
 
+stray-common = { module = "it.bitrule.stray:common", version.ref = "stray" }
 plorexCrates = "it.bitrule.plorex.crates:pcrates:2024.0123.4"
 fenixEntities = "it.bitrule.cronclux:cronclux:2024.0224.6"
 
 factionsApi = { module = "it.bitrule.factions.api:api", version.ref = "factions" }
 factionsChorpi = { module = "it.bitrule.factions.api:chorpi", version.ref = "factions" }
 chorpi = "it.bitrule.chorpi:chorpi:2024.0217.7"
+miwiklark = "it.bitrule.miwiklark:miwiklark-core:2024.0803.19"
