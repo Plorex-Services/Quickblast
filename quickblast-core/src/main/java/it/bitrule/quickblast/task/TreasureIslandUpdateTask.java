@@ -3,6 +3,7 @@ package it.bitrule.quickblast.task;
 import cn.nukkit.Server;
 import cn.nukkit.blockentity.BlockEntity;
 import cn.nukkit.blockentity.BlockEntityChest;
+import cn.nukkit.inventory.Inventory;
 import cn.nukkit.scheduler.Task;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.chorpi.faction.Faction;
@@ -14,6 +15,8 @@ import it.bitrule.plorex.crates.object.rewards.CrateItem;
 import it.bitrule.plorex.crates.object.rewards.CrateReward;
 import it.bitrule.stray.common.utils.date.DateUtils;
 import lombok.AllArgsConstructor;
+
+import java.util.concurrent.ThreadLocalRandom;
 
 @AllArgsConstructor
 public final class TreasureIslandUpdateTask extends Task {
@@ -31,7 +34,7 @@ public final class TreasureIslandUpdateTask extends Task {
      */
     @Override
     public void onRun(int currentTick) {
-        if (this.countdown-- > 0) {
+        if (--this.countdown > 0) {
             int divisors = -1;
             if (this.countdown > 600) {
                 divisors = 600;
@@ -39,7 +42,7 @@ public final class TreasureIslandUpdateTask extends Task {
                 divisors = 60;
             } else if (this.countdown > 10) {
                 divisors = 10;
-            } else if (this.countdown > 5) {
+            } else if (this.countdown == 10 || this.countdown < 6) {
                 divisors = 1;
             }
 
@@ -59,7 +62,7 @@ public final class TreasureIslandUpdateTask extends Task {
 
         Crate crate = CrateManager.getInstance()
                 .getObjectCache()
-                .findById("Treasure Island")
+                .findById("Treasure Island".toLowerCase())
                 .orElse(null);
         if (crate == null) return;
 
@@ -69,12 +72,24 @@ public final class TreasureIslandUpdateTask extends Task {
             for (BlockEntity blockEntity : cuboid.getWorld().getBlockEntities().values()) {
                 if (!cuboid.isInside(blockEntity) || !(blockEntity instanceof BlockEntityChest)) continue;
 
+                Inventory inventory = ((BlockEntityChest) blockEntity).getInventory();
+                inventory.clearAll();
+
                 for (CrateReward crateReward : crate.rollRewards(5)) {
                     for (CrateItem crateItem : crateReward.getGivenItems()) {
-                        ((BlockEntityChest) blockEntity).getInventory().addItem(crateItem.toItem());
+                        int randomSlot = getRandomSlot(inventory.getSize());
+                        while (inventory.getItem(randomSlot).getId() != 0) {
+                            randomSlot = getRandomSlot(inventory.getSize());
+                        }
+
+                        inventory.setItem(randomSlot, crateItem.toItem());
                     }
                 }
             }
         }
+    }
+
+    private int getRandomSlot(int bound) {
+        return ThreadLocalRandom.current().nextInt(0, bound);
     }
 }
