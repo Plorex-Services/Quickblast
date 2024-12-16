@@ -109,14 +109,37 @@ public final class CrateOpenListener implements Listener {
         entity.setLifetime(15);
         entity.spawnToAll();
 
-        System.out.println("Reward " + rewards.length);
-
         for (CrateReward crateReward : rewards) {
             crateReward.submit(player);
         }
     }
 
     private void handleMysteryBox(@NonNull Player source, @NonNull Position position, @NonNull CrateReward[] rewards) {
+        ItemFirework item = new ItemFirework();
+        item.addExplosion(new ItemFirework.FireworkExplosion()
+                .setTrail(true)
+                .type(FireworkExplosion.ExplosionType.STAR_SHAPED)
+        );
+        item.setFlight(0);
+
+        CompoundTag nbt = new CompoundTag()
+                .putList(new ListTag<DoubleTag>("Pos")
+                        .add(new DoubleTag("", position.x + 0.5))
+                        .add(new DoubleTag("", position.y + 0.5))
+                        .add(new DoubleTag("", position.z + 0.5)))
+                .putList(new ListTag<DoubleTag>("Motion")
+                        .add(new DoubleTag("", 0))
+                        .add(new DoubleTag("", 0))
+                        .add(new DoubleTag("", 0)))
+                .putList(new ListTag<FloatTag>("Rotation")
+                        .add(new FloatTag("", 0))
+                        .add(new FloatTag("", 0)))
+                .putCompound("FireworkItem", NBTIO.putItemHelper(item));
+
+        EntityFirework entity = new EntityFirework(position.getLevel().getChunk(position.getFloorX() >> 4, position.getFloorZ() >> 4), nbt);
+        entity.setLifetime(15);
+        entity.spawnToAll();
+
         source.getInventory().setItemInHand(source.getInventory().getItemInHand().decrement(1));
 
         Location location = Location.fromObject(position.add(0.5, 3, 0.5), position.getLevel());

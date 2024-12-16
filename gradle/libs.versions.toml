@@ -1,5 +1,5 @@
 [versions]
-stray = "2024.0804.4"
+stray = "2024.1026.5"
 factions = "2024.0806.45"
 
 [plugins]
@@ -20,6 +20,8 @@ waterdog = "dev.waterdog.waterdogpe:waterdog:2.0.0-SNAPSHOT"
 mot = "cn.nukkit:nukkit:MOT-0.0.2"
 
 stray-common = { module = "it.bitrule.stray:common", version.ref = "stray" }
+stray-server = { module = "it.bitrule.stray:server", version.ref = "stray" }
+
 plorexCrates = "it.bitrule.plorex.crates:pcrates:2024.0123.4"
 fenixEntities = "it.bitrule.cronclux:cronclux:2024.0224.6"
 

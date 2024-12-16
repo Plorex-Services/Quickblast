@@ -4,6 +4,8 @@ import cn.nukkit.entity.Entity;
 import cn.nukkit.entity.data.Skin;
 import cn.nukkit.item.Item;
 import cn.nukkit.level.Location;
+import cn.nukkit.level.particle.CriticalParticle;
+import cn.nukkit.math.Vector3;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.cronclux.entities.impl.Hologram;
 import it.bitrule.cronclux.entities.impl.HumanEntity;
@@ -61,6 +63,12 @@ public final class MysteryBox {
 
             humanEntity.move(location);
             this.entitiesTicks.put(humanEntity.getEntityId(), entityTick + 1);
+
+            humanEntity.getLocation()
+                    .getLevel()
+                    .addParticle(new CriticalParticle(humanEntity.getLocation()
+                            .add(getRandomVector().multiply(4))
+                    ));
         }
 
         return false;
@@ -147,5 +155,14 @@ public final class MysteryBox {
                 0,
                 location.getLevel()
         );
+    }
+
+    public static @NonNull Vector3 getRandomVector() {
+        ThreadLocalRandom current = ThreadLocalRandom.current();
+        return new Vector3(
+                (double) current.nextInt() / current.nextInt() * 2 - 1,
+                (double) current.nextInt() / current.nextInt() * 2 - 1,
+                (double) current.nextInt() / current.nextInt() * 2 - 1
+        ).normalize();
     }
 }

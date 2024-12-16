@@ -1,10 +1,15 @@
 package it.bitrule.quickblast.task;
 
+import cn.nukkit.Player;
 import cn.nukkit.Server;
 import cn.nukkit.blockentity.BlockEntity;
 import cn.nukkit.blockentity.BlockEntityChest;
 import cn.nukkit.inventory.Inventory;
+import cn.nukkit.level.Location;
+import cn.nukkit.network.protocol.BossEventPacket;
 import cn.nukkit.scheduler.Task;
+import cn.nukkit.utils.BossBarColor;
+import cn.nukkit.utils.DummyBossBar;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.chorpi.faction.Faction;
 import it.bitrule.chorpi.registry.FactionRegistry;
@@ -14,7 +19,9 @@ import it.bitrule.plorex.crates.object.Crate;
 import it.bitrule.plorex.crates.object.rewards.CrateItem;
 import it.bitrule.plorex.crates.object.rewards.CrateReward;
 import it.bitrule.stray.common.utils.date.DateUtils;
+import it.bitrule.stray.server.StrayServer;
 import lombok.AllArgsConstructor;
+import lombok.NonNull;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -34,7 +41,27 @@ public final class TreasureIslandUpdateTask extends Task {
      */
     @Override
     public void onRun(int currentTick) {
+        Faction faction = FactionRegistry.getInstance()
+                .getFactionByName("Treasure Island")
+                .orElse(null);
+        if (faction == null) return;
+
+        if (this.countdown <= 500) {
+            for (Player player : Server.getInstance().getOnlinePlayers().values()) {
+                if (!player.isOnline()) continue;
+
+                tryShowBossbar(player, faction);
+            }
+        }
+
         if (--this.countdown > 0) {
+            if (this.countdown == 300) {
+                Server.getInstance().dispatchCommand(
+                        Server.getInstance().getConsoleSender(),
+                        "countdown start 0 \"&6&lTreasure Island&r&8:&e\" 300"
+                );
+            }
+
             int divisors = -1;
             if (this.countdown > 600) {
                 divisors = 600;
@@ -54,11 +81,6 @@ public final class TreasureIslandUpdateTask extends Task {
         }
 
         this.countdown = this.initialCountdown;
-
-        Faction faction = FactionRegistry.getInstance()
-                .getFactionByName("Treasure Island")
-                .orElse(null);
-        if (faction == null) return;
 
         Crate crate = CrateManager.getInstance()
                 .getObjectCache()
@@ -91,5 +113,39 @@ public final class TreasureIslandUpdateTask extends Task {
 
     private int getRandomSlot(int bound) {
         return ThreadLocalRandom.current().nextInt(0, bound);
+    }
+
+    public void tryShowBossbar(@NonNull Player player, @NonNull Faction faction) {
+        DummyBossBar dummyBossBar = StrayServer.getBossBar(player);
+
+        if (player.getDummyBossBar(dummyBossBar.getBossBarId()) == null) {
+            player.createBossBar(dummyBossBar);
+        }
+
+        if (this.countdown == 1) {
+            player.removeBossBar(dummyBossBar.getBossBarId());
+            return;
+        }
+
+        String text = "&6&lTreasure Island&r &7(&f" + DateUtils.parseMillis(this.countdown * 1000L) + "&7)";
+        Location hq = faction.getFactionData().getHq();
+        if (hq != null) {
+            text += "\n&f\n    &uX: &f" + hq.getFloorX() + " &7- &uY: &f" + hq.getFloorY() + " &7- &uZ: &f" + hq.getFloorZ();
+        }
+
+        dummyBossBar.setText(TextFormat.colorize(text));
+        dummyBossBar.setLength((float) (this.countdown * 100) / this.initialCountdown);
+        dummyBossBar.setColor(BossBarColor.YELLOW);
+
+        dummyBossBar.reshow();
+        this.sendSetBossBarTexture(dummyBossBar.getBossBarId(), dummyBossBar.getColor(), player);
+    }
+
+    private void sendSetBossBarTexture(long bossBarId, @NonNull BossBarColor color, @NonNull Player player) {
+        BossEventPacket pk = new BossEventPacket();
+        pk.bossEid = bossBarId;
+        pk.type = BossEventPacket.TYPE_TEXTURE;
+        pk.color = color.ordinal();
+        player.dataPacket(pk);
     }
 }

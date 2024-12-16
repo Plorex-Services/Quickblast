@@ -35,9 +35,11 @@ subprojects {
         compileOnly(rootProject.libs.plorexCrates.get())
         compileOnly(rootProject.libs.factionsApi.get())
         compileOnly(rootProject.libs.chorpi.get())
-        compileOnly(rootProject.libs.mot.get())
 
         compileOnly(rootProject.libs.stray.common.get())
+        compileOnly(rootProject.libs.stray.server.get())
+
+        compileOnly(files("lib/nukkit-MOT-0.0.4.jar"))
 
         annotationProcessor(rootProject.libs.lombok.get())
     }
