@@ -1,0 +1,67 @@
+import com.diffplug.gradle.spotless.SpotlessApply
+import it.bitrule.plorex.script.ASpotlessPlugin
+import it.bitrule.plorex.script.CommonPlugin
+import it.bitrule.plorex.script.PublishPlugin
+
+plugins {
+    id 'java'
+    id 'idea'
+    id 'maven-publish'
+    alias libs.plugins.shadow
+    alias libs.plugins.nukkitPluginYAML
+}
+
+apply plugin: ASpotlessPlugin
+apply plugin: PublishPlugin
+apply plugin: CommonPlugin
+apply plugin: 'java'
+
+repositories {
+    mavenLocal()
+}
+
+dependencies {
+    compileOnly libs.annotations.get()
+    compileOnly libs.lombok.get()
+
+    compileOnly libs.fakeinventories.get()
+    compileOnly libs.menuapi.get()
+
+    compileOnly libs.miwiklark.get()
+    compileOnly libs.fenixEntities.get()
+    compileOnly libs.plorexCrates.get()
+    compileOnly libs.factionsApi.get()
+    compileOnly libs.chorpi.get()
+
+    compileOnly libs.stray.common.get()
+    compileOnly libs.stray.server.get()
+
+    compileOnly files("lib/nukkit.jar")
+
+    annotationProcessor libs.lombok.get()
+}
+//Automatically download dependencies source code
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = false
+    }
+}
+
+tasks {
+    build {
+        dependsOn(SpotlessApply)
+        dependsOn(shadowJar)
+    }
+}
+
+nukkit {
+    main = "it.bitrule.quickblast.PluginMain"
+    api = ["1.0.0"]
+    version = "${project.version}"
+    authors = ["bitrule"]
+    description = "${findProperty("plugin-description")}"
+    name = "Quickblast"
+
+    softDepend = ["PlorexCrates"]
+}

@@ -1,6 +1,6 @@
 [versions]
-stray = "2024.1026.5"
-factions = "2024.0806.45"
+stray = "2024.1207.6"
+factions = "2024.1128.46"
 
 [plugins]
 shadow = "com.github.johnrengelman.shadow:7.1.2"
@@ -24,6 +24,9 @@ stray-server = { module = "it.bitrule.stray:server", version.ref = "stray" }
 
 plorexCrates = "it.bitrule.plorex.crates:pcrates:2024.0123.4"
 fenixEntities = "it.bitrule.cronclux:cronclux:2024.0224.6"
+
+menuapi = "it.bitrule.menuapi:menuapi:2024.0302.5"
+fakeinventories = "com.nukkitx:fakeinventories:1.0.6-SNAPSHOT"
 
 factionsApi = { module = "it.bitrule.factions.api:api", version.ref = "factions" }
 factionsChorpi = { module = "it.bitrule.factions.api:chorpi", version.ref = "factions" }
