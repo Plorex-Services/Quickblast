@@ -50,7 +50,7 @@ public final class PluginMain extends PluginBase {
 
         factionHook = factionHookProvider.getProvider();
 
-        this.getServer().getPluginManager().registerEvents(new CrateOpenListener(this.getConfig().getStringList("vkits")), this);
+        this.getServer().getPluginManager().registerEvents(new CrateOpenListener(), this);
         this.getServer().getPluginManager().registerEvents(new EntityBlockChangeListener(), this);
 
         int countdown = this.getConfig().getInt("treasure-island-countdown", 0);

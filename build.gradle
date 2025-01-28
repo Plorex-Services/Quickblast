@@ -50,7 +50,6 @@ idea {
 
 tasks {
     build {
-        dependsOn(SpotlessApply)
         dependsOn(shadowJar)
     }
 }
