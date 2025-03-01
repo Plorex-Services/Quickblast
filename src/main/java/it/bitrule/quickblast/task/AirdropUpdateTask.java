@@ -1,7 +1,7 @@
 package it.bitrule.quickblast.task;
 
 import cn.nukkit.Server;
-import cn.nukkit.block.BlockID;
+import cn.nukkit.block.BlockHopper;
 import cn.nukkit.entity.item.EntityFallingBlock;
 import cn.nukkit.level.Location;
 import cn.nukkit.level.Position;
@@ -39,23 +39,25 @@ public final class AirdropUpdateTask extends Task {
 
             location = location.add(0, 10, 0);
 
+            BlockHopper blockHopper = new BlockHopper();
+            blockHopper.setBlockFace(this.blockFace);
+
             EntityFallingBlock entityFallingBlock = new EntityFallingBlock(
                     this.hologram.getLocation().getChunk(),
                     new CompoundTag()
-                            .putList(new ListTag<DoubleTag>("Pos")
-                                    .add(new DoubleTag("", location.x + 0.5))
-                                    .add(new DoubleTag("", location.y))
-                                    .add(new DoubleTag("", location.z + 0.5)))
-                            .putList(new ListTag<DoubleTag>("Motion")
-                                    .add(new DoubleTag("", 0))
-                                    .add(new DoubleTag("", 0))
-                                    .add(new DoubleTag("", 0)))
+                            .putList("Pos", new ListTag<DoubleTag>()
+                                    .add(new DoubleTag(location.x + 0.5))
+                                    .add(new DoubleTag(location.y))
+                                    .add(new DoubleTag(location.z + 0.5)))
+                            .putList("Motion", new ListTag<DoubleTag>()
+                                    .add(new DoubleTag(0))
+                                    .add(new DoubleTag(0))
+                                    .add(new DoubleTag(0)))
 
-                            .putList(new ListTag<FloatTag>("Rotation")
-                                    .add(new FloatTag("", 0))
-                                    .add(new FloatTag("", 0)))
-                            .putInt("TileID", BlockID.DROPPER)
-                            .putByte("Data", this.blockFace.getOpposite().getIndex())
+                            .putList("Rotation", new ListTag<FloatTag>()
+                                    .add(new FloatTag(0))
+                                    .add(new FloatTag(0)))
+                            .putCompound("Block", blockHopper.getBlockState().getBlockStateTag().copy())
             );
 
             PluginMain.AIR_DROP_LOOT.put(entityFallingBlock.getId(), new AirdropLoot(

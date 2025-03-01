@@ -2,11 +2,10 @@ package it.bitrule.quickblast.object;
 
 import cn.nukkit.Player;
 import cn.nukkit.Server;
-import cn.nukkit.entity.Entity;
 import cn.nukkit.entity.data.Skin;
-import cn.nukkit.entity.item.EntityFirework;
+import cn.nukkit.entity.item.EntityFireworksRocket;
 import cn.nukkit.item.Item;
-import cn.nukkit.item.ItemFirework;
+import cn.nukkit.item.ItemFireworkRocket;
 import cn.nukkit.level.Location;
 import cn.nukkit.level.Position;
 import cn.nukkit.level.particle.CriticalParticle;
@@ -99,11 +98,8 @@ public final class MysteryBox {
         Item handItem = this.getRandomItem();
         entity.setHandItem(handItem);
 
-        Hologram hologram = new Hologram(
-                UUID.randomUUID(),
-                Entity.entityCount++,
-                entity.getLocation()
-        );
+        Hologram hologram = Hologram.create(entity.getLocation());
+
         hologram.insertLine(HologramTextLine.staticLine(new StaticTextProvider(handItem.getCustomName()), 3, Hologram.LINE_SPACING));
         hologram.setRenderDistance(20);
         ((HumanEntity) entity).setHologram(hologram);
@@ -179,30 +175,7 @@ public final class MysteryBox {
     }
 
     public static void openMysteryBox(@NonNull Player source, @NonNull Position position, @NonNull CrateReward[] rewards) {
-        ItemFirework item = new ItemFirework();
-        item.addExplosion(new ItemFirework.FireworkExplosion()
-                .setTrail(true)
-                .type(ItemFirework.FireworkExplosion.ExplosionType.STAR_SHAPED)
-        );
-        item.setFlight(0);
-
-        CompoundTag nbt = new CompoundTag()
-                .putList(new ListTag<DoubleTag>("Pos")
-                        .add(new DoubleTag("", position.x + 0.5))
-                        .add(new DoubleTag("", position.y + 0.5))
-                        .add(new DoubleTag("", position.z + 0.5)))
-                .putList(new ListTag<DoubleTag>("Motion")
-                        .add(new DoubleTag("", 0))
-                        .add(new DoubleTag("", 0))
-                        .add(new DoubleTag("", 0)))
-                .putList(new ListTag<FloatTag>("Rotation")
-                        .add(new FloatTag("", 0))
-                        .add(new FloatTag("", 0)))
-                .putCompound("FireworkItem", NBTIO.putItemHelper(item));
-
-        EntityFirework entity = new EntityFirework(position.getLevel().getChunk(position.getFloorX() >> 4, position.getFloorZ() >> 4), nbt);
-        entity.setLifetime(15);
-        entity.spawnToAll();
+        spawnFirework(position);
 
         source.getInventory().setItemInHand(source.getInventory().getItemInHand().decrement(1));
 
@@ -220,5 +193,30 @@ public final class MysteryBox {
                 new MysteryBoxTickTask(mysteryBox),
                 3
         );
+    }
+
+    public static void spawnFirework(@NonNull Position position) {
+        ItemFireworkRocket item = new ItemFireworkRocket();
+        item.addExplosion(new ItemFireworkRocket.FireworkExplosion()
+                .setTrail(true)
+                .type(ItemFireworkRocket.FireworkExplosion.ExplosionType.STAR_SHAPED)
+        );
+
+        CompoundTag nbt = new CompoundTag()
+                .putList("Pos", new ListTag<DoubleTag>()
+                        .add(new DoubleTag(position.x + 0.5))
+                        .add(new DoubleTag(position.y + 0.5))
+                        .add(new DoubleTag(position.z + 0.5)))
+                .putList("Motion", new ListTag<DoubleTag>()
+                        .add(new DoubleTag(0))
+                        .add(new DoubleTag(0))
+                        .add(new DoubleTag(0)))
+                .putList("Rotation", new ListTag<FloatTag>()
+                        .add(new FloatTag(0))
+                        .add(new FloatTag(0)))
+                .putCompound("FireworkItem", NBTIO.putItemHelper(item));
+
+        EntityFireworksRocket entity = new EntityFireworksRocket(position.getLevel().getChunk(position.getFloorX() >> 4, position.getFloorZ() >> 4), nbt);
+        entity.spawnToAll();
     }
 }

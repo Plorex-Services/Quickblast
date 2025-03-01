@@ -5,6 +5,7 @@ import cn.nukkit.Server;
 import cn.nukkit.blockentity.BlockEntity;
 import cn.nukkit.blockentity.BlockEntityChest;
 import cn.nukkit.inventory.Inventory;
+import cn.nukkit.item.Item;
 import cn.nukkit.level.Location;
 import cn.nukkit.network.protocol.BossEventPacket;
 import cn.nukkit.scheduler.Task;
@@ -56,7 +57,7 @@ public final class TreasureIslandUpdateTask extends Task {
 
         if (--this.countdown > 0) {
             if (this.countdown == 300) {
-                Server.getInstance().dispatchCommand(
+                Server.getInstance().executeCommand(
                         Server.getInstance().getConsoleSender(),
                         "countdown start 0 \"&6&lTreasure Island&r&8:&e\" 300"
                 );
@@ -100,7 +101,7 @@ public final class TreasureIslandUpdateTask extends Task {
                 for (CrateReward crateReward : crate.rollRewards(5)) {
                     for (CrateItem crateItem : crateReward.getGivenItems()) {
                         int randomSlot = getRandomSlot(inventory.getSize());
-                        while (inventory.getItem(randomSlot).getId() != 0) {
+                        while (inventory.getItem(randomSlot).equals(Item.AIR)) {
                             randomSlot = getRandomSlot(inventory.getSize());
                         }
 

@@ -28,7 +28,7 @@ public final class EntityBlockChangeListener implements Listener {
                     BlockEntity blockEntityDropper = BlockEntityDropper.createBlockEntity(
                             BlockEntity.DROPPER,
                             position,
-                            new CompoundTag("")
+                            new CompoundTag()
                                     .putString("id", BlockEntity.DROPPER)
                                     .putInt("x", position.getFloorX())
                                     .putInt("y", position.getFloorY())

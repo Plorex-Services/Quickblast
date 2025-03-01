@@ -1,18 +1,10 @@
 package it.bitrule.quickblast.listener;
 
 import cn.nukkit.Player;
-import cn.nukkit.entity.item.EntityFirework;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
-import cn.nukkit.item.ItemFirework;
-import cn.nukkit.item.ItemFirework.FireworkExplosion;
 import cn.nukkit.level.Position;
 import cn.nukkit.math.Vector3;
-import cn.nukkit.nbt.NBTIO;
-import cn.nukkit.nbt.tag.CompoundTag;
-import cn.nukkit.nbt.tag.DoubleTag;
-import cn.nukkit.nbt.tag.FloatTag;
-import cn.nukkit.nbt.tag.ListTag;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.plorex.crates.event.CrateOpenEvent;
 import it.bitrule.plorex.crates.object.rewards.CrateReward;
@@ -21,6 +13,8 @@ import it.bitrule.quickblast.object.MysteryBox;
 import it.bitrule.quickblast.task.AirdropUpdateTask;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+
+import static cn.nukkit.item.ItemFireworkRocket.*;
 
 @RequiredArgsConstructor
 public final class CrateOpenListener implements Listener {
@@ -63,30 +57,7 @@ public final class CrateOpenListener implements Listener {
     }
 
     private void handlePartnerPackageAnimation(@NonNull Position position, @NonNull CrateReward[] rewards, @NonNull Player player) {
-        ItemFirework item = new ItemFirework();
-        item.addExplosion(new ItemFirework.FireworkExplosion()
-                .setTrail(true)
-                .type(FireworkExplosion.ExplosionType.STAR_SHAPED)
-        );
-        item.setFlight(0);
-
-        CompoundTag nbt = new CompoundTag()
-                .putList(new ListTag<DoubleTag>("Pos")
-                        .add(new DoubleTag("", position.x + 0.5))
-                        .add(new DoubleTag("", position.y + 0.5))
-                        .add(new DoubleTag("", position.z + 0.5)))
-                .putList(new ListTag<DoubleTag>("Motion")
-                        .add(new DoubleTag("", 0))
-                        .add(new DoubleTag("", 0))
-                        .add(new DoubleTag("", 0)))
-                .putList(new ListTag<FloatTag>("Rotation")
-                        .add(new FloatTag("", 0))
-                        .add(new FloatTag("", 0)))
-                .putCompound("FireworkItem", NBTIO.putItemHelper(item));
-
-        EntityFirework entity = new EntityFirework(position.getLevel().getChunk(position.getFloorX() >> 4, position.getFloorZ() >> 4), nbt);
-        entity.setLifetime(15);
-        entity.spawnToAll();
+        MysteryBox.spawnFirework(position);
 
         for (CrateReward crateReward : rewards) {
             crateReward.submit(player);

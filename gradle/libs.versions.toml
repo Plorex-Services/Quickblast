@@ -4,12 +4,12 @@ factions = "2024.1128.46"
 
 [plugins]
 shadow = "com.github.johnrengelman.shadow:7.1.2"
-spotless = "com.diffplug.spotless:6.17.0"
+spotless = "com.diffplug.spotless:7.0.0.BETA4"
 bukkitPluginYAML = "net.minecrell.plugin-yml.bukkit:0.5.1"
 nukkitPluginYAML = "net.minecrell.plugin-yml.nukkit:0.5.1"
 
 [libraries]
-lombok = "org.projectlombok:lombok:1.18.24"
+lombok = "org.projectlombok:lombok:1.18.30"
 mongodb = "org.mongodb:mongodb-driver-sync:4.8.1"
 gson = "com.google.code.gson:gson:2.10.1"
 jedis = "redis.clients:jedis:2.10.2"
@@ -17,16 +17,12 @@ googleCollections = "com.google.collections:google-collections:1.0"
 apacheCommons = "org.apache.commons:commons-lang3:3.0"
 annotations = "org.jetbrains:annotations:24.0.1"
 waterdog = "dev.waterdog.waterdogpe:waterdog:2.0.0-SNAPSHOT"
-mot = "cn.nukkit:nukkit:MOT-0.0.2"
 
 stray-common = { module = "it.bitrule.stray:common", version.ref = "stray" }
 stray-server = { module = "it.bitrule.stray:server", version.ref = "stray" }
 
 plorexCrates = "it.bitrule.plorex.crates:pcrates:2024.0123.4"
 fenixEntities = "it.bitrule.cronclux:cronclux:2024.0224.6"
-
-menuapi = "it.bitrule.menuapi:menuapi:2024.0302.5"
-fakeinventories = "com.nukkitx:fakeinventories:1.0.6-SNAPSHOT"
 
 factionsApi = { module = "it.bitrule.factions.api:api", version.ref = "factions" }
 factionsChorpi = { module = "it.bitrule.factions.api:chorpi", version.ref = "factions" }

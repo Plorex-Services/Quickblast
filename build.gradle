@@ -24,10 +24,8 @@ dependencies {
     compileOnly libs.annotations.get()
     compileOnly libs.lombok.get()
 
-    compileOnly libs.fakeinventories.get()
-    compileOnly libs.menuapi.get()
-
     compileOnly libs.miwiklark.get()
+
     compileOnly libs.fenixEntities.get()
     compileOnly libs.plorexCrates.get()
     compileOnly libs.factionsApi.get()
@@ -36,7 +34,7 @@ dependencies {
     compileOnly libs.stray.common.get()
     compileOnly libs.stray.server.get()
 
-    compileOnly files("lib/nukkit.jar")
+    compileOnly files("lib/powernukkitx.jar")
 
     annotationProcessor libs.lombok.get()
 }
