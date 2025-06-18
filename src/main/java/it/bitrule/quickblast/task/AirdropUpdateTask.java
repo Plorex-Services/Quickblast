@@ -1,6 +1,7 @@
 package it.bitrule.quickblast.task;
 
 import cn.nukkit.Server;
+import cn.nukkit.block.BlockDropper;
 import cn.nukkit.block.BlockHopper;
 import cn.nukkit.entity.item.EntityFallingBlock;
 import cn.nukkit.level.Location;
@@ -39,8 +40,8 @@ public final class AirdropUpdateTask extends Task {
 
             location = location.add(0, 10, 0);
 
-            BlockHopper blockHopper = new BlockHopper();
-            blockHopper.setBlockFace(this.blockFace);
+            BlockDropper blockDropper = new BlockDropper();
+            blockDropper.setBlockFace(this.blockFace);
 
             EntityFallingBlock entityFallingBlock = new EntityFallingBlock(
                     this.hologram.getLocation().getChunk(),
@@ -57,7 +58,7 @@ public final class AirdropUpdateTask extends Task {
                             .putList("Rotation", new ListTag<FloatTag>()
                                     .add(new FloatTag(0))
                                     .add(new FloatTag(0)))
-                            .putCompound("Block", blockHopper.getBlockState().getBlockStateTag().copy())
+                            .putCompound("Block", blockDropper.getBlockState().getBlockStateTag().copy())
             );
 
             PluginMain.AIR_DROP_LOOT.put(entityFallingBlock.getId(), new AirdropLoot(

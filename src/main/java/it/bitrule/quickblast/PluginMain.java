@@ -5,7 +5,9 @@ import cn.nukkit.plugin.service.RegisteredServiceProvider;
 import it.bitrule.factions.api.FactionHook;
 import it.bitrule.quickblast.listener.CrateOpenListener;
 import it.bitrule.quickblast.listener.EntityBlockChangeListener;
+import it.bitrule.quickblast.listener.EntityDeathListener;
 import it.bitrule.quickblast.object.AirdropLoot;
+import it.bitrule.quickblast.object.MysteryBox;
 import it.bitrule.quickblast.task.TreasureIslandUpdateTask;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
@@ -51,6 +53,7 @@ public final class PluginMain extends PluginBase {
         factionHook = factionHookProvider.getProvider();
 
         this.getServer().getPluginManager().registerEvents(new CrateOpenListener(), this);
+        this.getServer().getPluginManager().registerEvents(new EntityDeathListener(), this);
         this.getServer().getPluginManager().registerEvents(new EntityBlockChangeListener(), this);
 
         int countdown = this.getConfig().getInt("treasure-island-countdown", 0);
@@ -62,6 +65,13 @@ public final class PluginMain extends PluginBase {
                         20,
                         true
                 );
+    }
+
+    @Override
+    public void onDisable() {
+        for (MysteryBox mysteryBox : MysteryBox.boxes.values()) {
+            mysteryBox.finish(false);
+        }
     }
 
     /**

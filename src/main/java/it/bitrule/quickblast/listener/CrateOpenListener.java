@@ -3,6 +3,7 @@ package it.bitrule.quickblast.listener;
 import cn.nukkit.Player;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
+import cn.nukkit.item.Item;
 import cn.nukkit.level.Position;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.utils.TextFormat;
@@ -13,8 +14,6 @@ import it.bitrule.quickblast.object.MysteryBox;
 import it.bitrule.quickblast.task.AirdropUpdateTask;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-
-import static cn.nukkit.item.ItemFireworkRocket.*;
 
 @RequiredArgsConstructor
 public final class CrateOpenListener implements Listener {
@@ -40,12 +39,13 @@ public final class CrateOpenListener implements Listener {
         }
 
         if (PluginMain.getFactionHook().isSystemFaction(ev.getPosition()) && !crateName.equalsIgnoreCase(PluginMain.PP_CRATE_NAME)) {
-            player.sendMessage(TextFormat.RED + "You can't open a crate in a safe-zone!");
+            player.sendMessage(TextFormat.RED + "You can't open this type of crate here!");
 
             return;
         }
 
-        player.getInventory().setItemInHand(player.getInventory().getItemInHand().decrement(1));
+        Item item = player.getInventory().getItemInHand().clone();
+        player.getInventory().setItemInHand(item.decrement(1));
 
         if (crateName.equalsIgnoreCase(PluginMain.AIRDROPS_CRATE_NAME)) {
             AirdropUpdateTask.openAirDrop(ev.getPosition(), player.getHorizontalFacing(), ev.getRewards());

@@ -2,7 +2,11 @@ package it.bitrule.quickblast.object;
 
 import cn.nukkit.Player;
 import cn.nukkit.Server;
+import cn.nukkit.entity.Entity;
+import cn.nukkit.entity.EntityHuman;
 import cn.nukkit.entity.data.Skin;
+import cn.nukkit.entity.effect.Effect;
+import cn.nukkit.entity.effect.EffectType;
 import cn.nukkit.entity.item.EntityFireworksRocket;
 import cn.nukkit.item.Item;
 import cn.nukkit.item.ItemFireworkRocket;
@@ -17,11 +21,8 @@ import cn.nukkit.nbt.tag.FloatTag;
 import cn.nukkit.nbt.tag.ListTag;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.cronclux.entities.impl.Hologram;
-import it.bitrule.cronclux.entities.impl.HumanEntity;
-import it.bitrule.cronclux.entities.impl.LivingEntity;
 import it.bitrule.cronclux.entities.impl.line.HologramTextLine;
 import it.bitrule.cronclux.entities.impl.line.provider.StaticTextProvider;
-import it.bitrule.cronclux.registry.EntityRegistry;
 import it.bitrule.cronclux.registry.HologramRegistry;
 import it.bitrule.plorex.crates.object.rewards.CrateReward;
 import it.bitrule.quickblast.PluginMain;
@@ -36,30 +37,41 @@ import java.util.concurrent.ThreadLocalRandom;
 @RequiredArgsConstructor @Data
 public final class MysteryBox {
 
+    public final static @NonNull Map<Long, MysteryBox> boxes = new HashMap<>();
+
     private final @NonNull Location location;
     private final @NonNull CrateReward[] rewards;
     private final @NonNull Hologram hologram;
     private final @NonNull Skin skin;
 
 //    private final @NonNull List<EntityHuman> entities = new ArrayList<>();
-    private final @NonNull List<HumanEntity> entities = new ArrayList<>();
+    private final @NonNull List<EntityHuman> entities = new ArrayList<>();
+    private final @NonNull Map<Long, Hologram> holograms = new HashMap<>();
+
     private final @NonNull Map<Long, Integer> entitiesTicks = new HashMap<>();
 
     private boolean nextTick = false;
 
     public boolean tick(long timelapse, boolean spawnEntity) {
         if (timelapse > 30000L) {
-            this.finish();
+            this.finish(true);
 
             return true;
         }
 
         if (spawnEntity) this.spawn();
 
-        for (HumanEntity humanEntity : this.entities) {
-            Integer entityTick = this.entitiesTicks.get(humanEntity.getEntityId());
+        for (EntityHuman humanEntity : this.entities) {
+            if (!humanEntity.isAlive() || humanEntity.isClosed()) continue;
+
+            Hologram hologram = this.holograms.get(humanEntity.getId());
+            if (hologram == null) {
+                throw new RuntimeException("Hologram not found for entity " + humanEntity.getId());
+            }
+
+            Integer entityTick = this.entitiesTicks.get(humanEntity.getId());
             if (entityTick == null) {
-                throw new RuntimeException("Tick not found for entity " + humanEntity.getEntityId());
+                throw new RuntimeException("Tick not found for entity " + humanEntity.getId());
             }
 
             Location location = this.getLocation(this.location, entityTick);
@@ -72,8 +84,10 @@ public final class MysteryBox {
                 location.yaw += 15;
             }
 
-            humanEntity.move(location);
-            this.entitiesTicks.put(humanEntity.getEntityId(), entityTick + 1);
+            humanEntity.teleport(location);
+            hologram.move(location);
+
+            this.entitiesTicks.put(humanEntity.getId(), entityTick + 1);
 
             humanEntity.getLocation()
                     .getLevel()
@@ -86,32 +100,27 @@ public final class MysteryBox {
     }
 
     private void spawn() {
-        if (this.entities.size() == this.rewards.length) return;
+        if (this.entities.size() == 9) return;
 
-        LivingEntity entity = LivingEntity.of("human", this.getLocation(this.location, 1));
-        if (!(entity instanceof HumanEntity)) {
-            throw new RuntimeException("Entity is not a human");
-        }
-
+        EntityHuman entity = new EntityHuman(this.location.getChunk(), Entity.getDefaultNBT(this.getLocation(this.location, 1)));
+        entity.namedTag.putBoolean("quickblast:mysterybox", true);
         entity.setSkin(this.skin);
 
         Item handItem = this.getRandomItem();
-        entity.setHandItem(handItem);
+        entity.getInventory().setItemInHand(handItem);
+
+        entity.spawnToAll();
+        entity.addEffect(Effect.get(EffectType.INVISIBILITY).setVisible(false));
 
         Hologram hologram = Hologram.create(entity.getLocation());
-
         hologram.insertLine(HologramTextLine.staticLine(new StaticTextProvider(handItem.getCustomName()), 3, Hologram.LINE_SPACING));
         hologram.setRenderDistance(20);
-        ((HumanEntity) entity).setHologram(hologram);
 
-        ((HumanEntity) entity).setInvisible(true);
-        entity.syncProperties();
-        entity.setRenderDistance(20);
+        HologramRegistry.getInstance().addActiveHologram(hologram);
+        this.holograms.put(entity.getId(), hologram);
 
-        this.entitiesTicks.put(entity.getEntityId(), 1);
-        this.entities.add((HumanEntity) entity);
-
-        EntityRegistry.getInstance().addLivingEntity(entity);
+        this.entitiesTicks.put(entity.getId(), 1);
+        this.entities.add(entity);
     }
 
     public void load() {
@@ -131,14 +140,20 @@ public final class MysteryBox {
         HologramRegistry.getInstance().addActiveHologram(this.hologram);
     }
 
-    private void finish() {
-        for (HumanEntity entity : this.entities) {
-            EntityRegistry.getInstance().removeLivingEntity(entity.getSavableId());
+    public void finish(boolean remove) {
+        if (remove) boxes.remove(this.hologram.getEntityId());
 
-            this.location.getLevel().dropItem(this.location, entity.getHandItem());
-            entity.unload();
+        for (EntityHuman entity : this.entities) {
+            this.location.getLevel().dropItem(this.location, entity.getInventory().getItemInHand());
+
+            entity.close();
         }
 
+        for (Hologram hologram : new HashMap<>(this.holograms).values()) {
+            HologramRegistry.getInstance().removeActiveHologram(hologram.getSavableId());
+        }
+
+        this.holograms.clear();
         this.hologram.unload();
 
         HologramRegistry.getInstance().removeActiveHologram(this.hologram.getSavableId());
@@ -177,8 +192,6 @@ public final class MysteryBox {
     public static void openMysteryBox(@NonNull Player source, @NonNull Position position, @NonNull CrateReward[] rewards) {
         spawnFirework(position);
 
-        source.getInventory().setItemInHand(source.getInventory().getItemInHand().decrement(1));
-
         Location location = Location.fromObject(position.add(0.5, 3, 0.5), position.getLevel());
         MysteryBox mysteryBox = new MysteryBox(
                 location,
@@ -187,6 +200,8 @@ public final class MysteryBox {
                 source.getSkin()
         );
         mysteryBox.load();
+
+        boxes.put(mysteryBox.getHologram().getEntityId(), mysteryBox);
 
         Server.getInstance().getScheduler().scheduleRepeatingTask(
                 PluginMain.getInstance(),

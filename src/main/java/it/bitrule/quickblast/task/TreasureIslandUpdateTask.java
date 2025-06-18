@@ -20,7 +20,7 @@ import it.bitrule.plorex.crates.object.Crate;
 import it.bitrule.plorex.crates.object.rewards.CrateItem;
 import it.bitrule.plorex.crates.object.rewards.CrateReward;
 import it.bitrule.stray.common.utils.date.DateUtils;
-import it.bitrule.stray.server.StrayServer;
+import it.bitrule.stray.server.ScoreboardManager;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
 
@@ -117,7 +117,7 @@ public final class TreasureIslandUpdateTask extends Task {
     }
 
     public void tryShowBossbar(@NonNull Player player, @NonNull Faction faction) {
-        DummyBossBar dummyBossBar = StrayServer.getBossBar(player);
+        DummyBossBar dummyBossBar = ScoreboardManager.getBossBar(player);
 
         if (player.getDummyBossBar(dummyBossBar.getBossBarId()) == null) {
             player.createBossBar(dummyBossBar);
