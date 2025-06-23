@@ -24,6 +24,7 @@ import it.bitrule.stray.server.ScoreboardManager;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
 
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 @AllArgsConstructor
@@ -45,7 +46,9 @@ public final class TreasureIslandUpdateTask extends Task {
         Faction faction = FactionRegistry.getInstance()
                 .getFactionByName("Treasure Island")
                 .orElse(null);
-        if (faction == null) return;
+        if (faction == null) {
+            throw new IllegalStateException("Treasure Island faction not found!");
+        }
 
         if (this.countdown <= 500) {
             for (Player player : Server.getInstance().getOnlinePlayers().values()) {
@@ -87,7 +90,9 @@ public final class TreasureIslandUpdateTask extends Task {
                 .getObjectCache()
                 .findById("Treasure Island".toLowerCase())
                 .orElse(null);
-        if (crate == null) return;
+        if (crate == null) {
+            throw new IllegalStateException("Treasure Island crate not found!");
+        }
 
         Server.getInstance().broadcastMessage(TextFormat.colorize("&6&lTreasure Island&r&e has just refilled!"));
 
@@ -98,10 +103,20 @@ public final class TreasureIslandUpdateTask extends Task {
                 Inventory inventory = ((BlockEntityChest) blockEntity).getInventory();
                 inventory.clearAll();
 
-                for (CrateReward crateReward : crate.rollRewards(5)) {
-                    for (CrateItem crateItem : crateReward.getGivenItems()) {
+                CrateReward[] crateRewards = crate.rollRewards(5);
+                if (crateRewards.length == 0) {
+                    throw new IllegalStateException("No crate rewards found for Treasure Island crate!");
+                }
+
+                for (CrateReward crateReward : crateRewards) {
+                    List<CrateItem> givenItems = crateReward.getGivenItems();
+                    if (givenItems.isEmpty()) {
+                        throw new IllegalStateException("No items given for crate reward: " + crateReward);
+                    }
+
+                    for (CrateItem crateItem : givenItems) {
                         int randomSlot = getRandomSlot(inventory.getSize());
-                        while (inventory.getItem(randomSlot).equals(Item.AIR)) {
+                        while (!inventory.getItem(randomSlot).equals(Item.AIR)) {
                             randomSlot = getRandomSlot(inventory.getSize());
                         }
 

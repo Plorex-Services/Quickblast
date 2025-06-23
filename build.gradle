@@ -34,7 +34,7 @@ dependencies {
     compileOnly libs.stray.utils.global.get()
     compileOnly libs.stray.scoreboard.get()
 
-    compileOnly files("lib/powernukkitx.jar")
+    compileOnly files("lib/pnx.jar")
 
     annotationProcessor libs.lombok.get()
 }

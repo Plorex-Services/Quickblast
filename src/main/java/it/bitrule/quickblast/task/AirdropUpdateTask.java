@@ -2,7 +2,6 @@ package it.bitrule.quickblast.task;
 
 import cn.nukkit.Server;
 import cn.nukkit.block.BlockDropper;
-import cn.nukkit.block.BlockHopper;
 import cn.nukkit.entity.item.EntityFallingBlock;
 import cn.nukkit.level.Location;
 import cn.nukkit.level.Position;
